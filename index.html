@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101214">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WOLF Barbería">
+<title>WOLF Barbería</title>
+<style>
+:root{--bg:#101214;--panel:#1b1f22;--line:#343a3f;--muted:#a6adb3;--white:#f4f5f6;--green:#54c78b;--red:#e56c6c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#171b1e,#090a0b);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:26px 18px 18px;text-align:center;border-bottom:1px solid var(--line)}.brand{font-size:30px;font-weight:900;letter-spacing:7px}.sub{color:#aeb7c1;letter-spacing:3px;font-size:11px;margin-top:4px}
+main{max-width:760px;margin:auto;padding:20px 15px 50px}.tabs{display:flex;gap:8px;margin-bottom:18px}.tabs button,.btn{border:1px solid var(--line);background:#24292d;color:var(--white);border-radius:12px;padding:12px 15px;font-weight:700;cursor:pointer}.tabs button{flex:1}.tabs button.active,.btn.primary{background:#e9ecef;color:#111;border-color:#e9ecef}.card{background:linear-gradient(145deg,#202529,#171a1d);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 10px 30px #0003}
+h1{font-size:22px;margin:0 0 5px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:14px}.service{display:flex;justify-content:space-between;gap:10px;align-items:center}.price{font-size:21px;font-weight:800}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#101315;color:white;font:inherit;margin:6px 0 12px}label{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.slot{padding:12px 5px;border-radius:11px;text-align:center;border:1px solid var(--line);background:#202529;font-weight:700}.slot.free{border-color:#397b5a;color:#72dca4}.slot.busy{background:#342426;color:#f18a8a;border-color:#704044}.slot small{display:block;font-size:10px;font-weight:500;margin-top:3px}
+.notice{padding:12px;border-radius:10px;background:#252b30;color:#c5cbd0;font-size:13px}.hidden{display:none!important}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.btn{width:100%;margin-top:8px}.btn.danger{background:#3a2527;color:#ffaaaa;border-color:#704044}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.movement{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.movement strong{display:block}.movement small{color:var(--muted)}.movement .amount{font-weight:800;white-space:nowrap}footer{text-align:center;color:#707980;font-size:11px;padding:22px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand">WOLF</div><div class="sub">BARBERÍA · CORONEL PRINGLES</div></header>
+<main>
+<div class="tabs"><button id="publicTab" class="active" onclick="show('public')">CLIENTES</button><button id="adminTab" onclick="show('admin')">BARBERO</button></div>
+<section id="public">
+<div class="card"><h1>Consultá la disponibilidad</h1><p class="muted">Elegí un día y mirá qué horarios están libres. Los turnos se administran directamente en la barbería.</p>
+<label for="publicDate">FECHA</label><input type="date" id="publicDate">
+<div class="service"><div><b>Corte de cabello</b><div class="muted">Turno de 30 minutos</div></div><div class="price">$18.000</div></div></div>
+<div class="card"><h2>Horarios</h2><div id="publicSlots" class="grid"></div><p class="notice" style="margin-top:14px">Verde: disponible · Rojo: ocupado. Para reservar, comunicate directamente con la barbería.</p></div>
+</section>
+<section id="admin" class="hidden">
+<div class="card" id="login"><h1>Acceso del barbero</h1><p class="muted">Ingresá el PIN de demostración para administrar la agenda.</p><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="PIN de 4 dígitos"><button class="btn primary" onclick="login()">ENTRAR</button><p class="muted">PIN inicial de prueba: 1234</p></div>
+<div id="dashboard" class="hidden">
+<div class="card"><div class="row"><div><h1>Agenda</h1><p class="muted">Administrá los turnos del día.</p></div><button class="btn" style="max-width:130px" onclick="logout()">Salir</button></div><label for="adminDate">FECHA</label><input type="date" id="adminDate"></div>
+<div class="tabs" style="margin-top:14px"><button id="agendaTab" class="active" onclick="adminSection('agenda')">AGENDA</button><button id="incomeTab" onclick="adminSection('income')">INGRESOS</button></div>
+<div id="agendaSection">
+<div class="card"><h2>Agregar / ocupar un horario</h2><label for="newTime">HORARIO</label><select id="newTime"></select><label for="clientName">NOMBRE DEL CLIENTE</label><input id="clientName" placeholder="Nombre y apellido"><label for="clientNote">NOTA (OPCIONAL)</label><input id="clientNote" placeholder="Ej. corte + diseño"><button class="btn primary" onclick="addBooking()">GUARDAR TURNO</button></div>
+<div class="card"><h2>Turnos del día</h2><div id="adminBookings"></div></div>
+</div>
+<div id="incomeSection" class="hidden">
+<div class="card"><h1>Ingresos del día</h1><p class="muted">Cortes y ventas separados, con el total combinado.</p>
+<label for="incomeDate">FECHA A CONSULTAR</label><input type="date" id="incomeDate">
+<div class="row" style="margin-top:12px">
+<div class="notice"><div class="muted">CORTES</div><div class="price" id="cutTotal">$0</div><div class="muted" id="cutCount">0 cortes</div></div>
+<div class="notice"><div class="muted">VENTAS</div><div class="price" id="salesTotal">$0</div><div class="muted" id="salesCount">0 productos</div></div>
+</div>
+<div class="notice" style="margin-top:12px"><div class="muted">TOTAL DEL DÍA</div><div class="price" id="dayTotal">$0</div></div>
+</div>
+<div class="card"><h2>Registrar un corte</h2><p class="muted">El corte se registra cuando se cobra. Esto no cambia la disponibilidad de la agenda.</p>
+<label for="cutClient">CLIENTE (OPCIONAL)</label><input id="cutClient" placeholder="Nombre del cliente">
+<label for="cutPrice">IMPORTE DEL CORTE ($)</label><input id="cutPrice" type="number" min="0" step="100" value="18000">
+<button class="btn primary" onclick="recordCut()">REGISTRAR CORTE COBRADO</button></div>
+<div class="card"><h2>Registrar venta de bebidas</h2>
+<label for="drinkType">PRODUCTO</label><select id="drinkType" onchange="toggleCustomProduct()"><option value="Cerveza en lata">Cerveza en lata</option><option value="Gaseosa">Gaseosa</option><option value="Otro producto">Otro producto</option></select>
+<div id="customProductWrap" class="hidden"><label for="customProduct">NOMBRE DEL PRODUCTO</label><input id="customProduct" placeholder="Ej. cera, shampoo, gel, perfume"></div>
+<label for="drinkQty">CANTIDAD</label><input id="drinkQty" type="number" min="1" step="1" value="1">
+<label for="drinkPrice">PRECIO POR UNIDAD ($)</label><input id="drinkPrice" type="number" min="0" step="50" placeholder="Ingresá el precio">
+<button class="btn primary" onclick="recordSale()">REGISTRAR VENTA</button>
+<p class="muted">El precio se ingresa en cada venta para que puedas actualizarlo cuando cambie.</p></div>
+<div class="card"><h2>Movimientos del día</h2><div id="incomeMovements"></div></div>
+</div>
+</div></section>
+<footer>WOLF BARBERÍA · NEGRO / ACERO / BLANCO</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const localDate=d=>{let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const dateNow=localDate(new Date());$('publicDate').value=dateNow;$('adminDate').value=dateNow;$('incomeDate').value=dateNow;
+const key=d=>'wolf-bookings-'+d;
+function getBookings(d){try{return JSON.parse(localStorage.getItem(key(d))||'{}')}catch{return {}}}
+function saveBookings(d,b){localStorage.setItem(key(d),JSON.stringify(b))}
+function times(){let a=[];for(let h=8;h<22;h++)for(let m of [0,30])a.push(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));return a}
+function isWorkday(s){return new Date(s+'T12:00:00').getDay()!==0}
+function renderPublic(){let d=$('publicDate').value,root=$('publicSlots');root.innerHTML='';if(!d)return;if(!isWorkday(d)){root.innerHTML='<div class="notice">Los domingos la barbería permanece cerrada.</div>';return}let b=getBookings(d);times().forEach(t=>{let el=document.createElement('div');el.className='slot '+(b[t]?'busy':'free');el.innerHTML=t+'<small>'+(b[t]?'OCUPADO':'DISPONIBLE')+'</small>';root.append(el)})}
+function renderAdmin(){let d=$('adminDate').value,b=getBookings(d),s=$('newTime');s.innerHTML='';times().forEach(t=>{let o=document.createElement('option');o.value=t;o.textContent=t+(b[t]?' · ocupado':' · libre');o.disabled=!!b[t];s.append(o)});let root=$('adminBookings');root.innerHTML='';let entries=Object.entries(b).sort((a,c)=>a[0].localeCompare(c[0]));if(!entries.length){root.innerHTML='<p class="muted">Todavía no hay turnos cargados para este día.</p>';return}entries.forEach(([t,v])=>{let el=document.createElement('div');el.className='listitem';let name=document.createElement('b');name.textContent=t+' · '+v.name;let note=document.createElement('div');note.className='muted';note.textContent=v.note||'Corte de cabello · $18.000';let del=document.createElement('button');del.className='btn danger';del.textContent='LIBERAR HORARIO';del.onclick=()=>{let fresh=getBookings(d);delete fresh[t];saveBookings(d,fresh);renderAll()};el.append(name,note,del);root.append(el)})}
+function renderAll(){renderPublic();if(!$('dashboard').classList.contains('hidden')){renderAdmin();renderIncome()}}
+function adminSection(which){$('agendaSection').classList.toggle('hidden',which!=='agenda');$('incomeSection').classList.toggle('hidden',which!=='income');$('agendaTab').classList.toggle('active',which==='agenda');$('incomeTab').classList.toggle('active',which==='income');if(which==='income')renderIncome()}
+function incomeKey(d){return 'wolf-income-'+d}
+function getIncome(d){try{return JSON.parse(localStorage.getItem(incomeKey(d))||'[]')}catch{return []}}
+function saveIncome(d,a){localStorage.setItem(incomeKey(d),JSON.stringify(a))}
+function money(n){return '$'+Number(n||0).toLocaleString('es-AR')}
+function renderIncome(){
+ let d=$('incomeDate').value;if(!d)return;let a=getIncome(d);
+ let cuts=a.filter(x=>x.kind==='cut'),sales=a.filter(x=>x.kind==='sale');
+ let cutSum=cuts.reduce((s,x)=>s+Number(x.amount||0),0),saleSum=sales.reduce((s,x)=>s+Number(x.amount||0),0);
+ $('cutTotal').textContent=money(cutSum);$('cutCount').textContent=cuts.length+' cortes';
+ $('salesTotal').textContent=money(saleSum);$('salesCount').textContent=sales.reduce((s,x)=>s+Number(x.qty||0),0)+' productos';
+ $('dayTotal').textContent=money(cutSum+saleSum);
+ let root=$('incomeMovements');root.innerHTML='';
+ if(!a.length){root.innerHTML='<p class="muted">Todavía no hay ingresos registrados para este día.</p>';return}
+ a.slice().reverse().forEach((x,idx)=>{let el=document.createElement('div');el.className='movement';let left=document.createElement('div');let title=document.createElement('strong');title.textContent=x.kind==='cut'?'Corte · '+(x.client||'Cliente'):x.product+' × '+x.qty;let meta=document.createElement('small');meta.textContent=x.time+' · '+(x.kind==='cut'?'Servicio':'Venta');left.append(title,meta);let right=document.createElement('div');right.className='amount';right.textContent=money(x.amount);el.append(left,right);root.append(el)})
+}
+function recordCut(){let d=$('incomeDate').value,amount=Number($('cutPrice').value);if(!d||!amount||amount<0){alert('Ingresá un importe válido.');return}let a=getIncome(d);a.push({kind:'cut',client:$('cutClient').value.trim(),amount,time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})});saveIncome(d,a);$('cutClient').value='';renderIncome()}
+function toggleCustomProduct(){$('customProductWrap').classList.toggle('hidden',$('drinkType').value!=='Otro producto')}
+function recordSale(){let d=$('incomeDate').value,qty=Math.floor(Number($('drinkQty').value)),price=Number($('drinkPrice').value),choice=$('drinkType').value,product=choice==='Otro producto'?$('customProduct').value.trim():choice;if(!d||qty<1||price<=0||!product){alert('Ingresá el producto, una cantidad y un precio por unidad válidos.');return}let a=getIncome(d);a.push({kind:'sale',product,qty,unitPrice:price,amount:qty*price,time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})});saveIncome(d,a);$('drinkQty').value=1;$('drinkPrice').value='';$('customProduct').value='';$('drinkType').value='Cerveza en lata';toggleCustomProduct();renderIncome()}
+function show(which){$('public').classList.toggle('hidden',which!=='public');$('admin').classList.toggle('hidden',which!=='admin');$('publicTab').classList.toggle('active',which==='public');$('adminTab').classList.toggle('active',which==='admin');renderAll()}
+function login(){if($('pin').value==='1234'){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');renderAdmin()}else alert('PIN incorrecto.')}
+function logout(){$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('pin').value=''}
+function addBooking(){let d=$('adminDate').value,t=$('newTime').value,n=$('clientName').value.trim();if(!d||!t||!n){alert('Completá la fecha, el horario y el nombre.');return}if(!isWorkday(d)){alert('La barbería está cerrada los domingos.');return}let b=getBookings(d);if(b[t]){alert('Ese horario ya está ocupado.');return}b[t]={name:n,note:$('clientNote').value.trim()};saveBookings(d,b);$('clientName').value='';$('clientNote').value='';renderAll()}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+$('publicDate').addEventListener('change',renderAll);$('adminDate').addEventListener('change',renderAll);$('incomeDate').addEventListener('change',renderIncome);renderAll();
+</script></body></html>

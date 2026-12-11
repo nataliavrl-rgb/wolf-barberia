@@ -1,0 +1,21 @@
+WOLF BARBERÍA · VERSIÓN 3 · APP INSTALABLE
+
+CONTENIDO
+- Agenda de lunes a sábado, de 08:00 a 22:00, cada 30 minutos. Domingos cerrados.
+- Vista para clientes: consulta de disponibilidad, sin reservas.
+- Panel del barbero: acceso demo PIN 1234, cargar turnos y liberar horarios.
+- Ingresos: registrar cortes y ventas de cerveza, gaseosas u otros productos con nombre libre.
+- Total diario separado entre cortes y ventas.
+- PWA: se puede instalar en la pantalla de inicio del celular cuando esté publicada en un hosting con HTTPS.
+
+IMPORTANTE
+Esta versión es una primera app instalable de prueba. Los datos se guardan en el navegador/dispositivo (localStorage), no se comparten entre celulares ni computadoras. Si se borran los datos del navegador, se pueden perder. El PIN 1234 es solo demostrativo y no protege datos sensibles.
+
+PARA INSTALAR
+1. Publicar todos los archivos de esta carpeta en un hosting que ofrezca HTTPS.
+2. Abrir el enlace desde Chrome en Android o Safari en iPhone.
+3. Android: menú ⋮ > Instalar aplicación o Agregar a pantalla principal.
+4. iPhone: botón Compartir > Agregar a pantalla de inicio.
+
+PARA USO REAL CON VARIOS DISPOSITIVOS
+Hay que conectar Supabase con autenticación y reglas de seguridad (RLS). La URL del proyecto ya creada no alcanza por sí sola: también hace falta configurar las tablas, las claves públicas de cliente y los permisos. No publicar claves secretas en el navegador.
