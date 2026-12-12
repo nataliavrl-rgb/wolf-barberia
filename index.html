@@ -72,7 +72,7 @@ const dateNow=localDate(new Date());$('publicDate').value=dateNow;$('adminDate')
 const SUPABASE_URL='https://ndpakpktcojdcrnswese.supabase.co';
 const SUPABASE_KEY='sb_publishable_UHi4S5com8HJUS_7w-kkAQ_OQJc3cEO';
 const TURNOS_API=SUPABASE_URL+'/rest/v1/turnos';
-async function turnosRequest(query='',options={}){const response=await fetch(TURNOS_API+query,{...options,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal',...(options.headers||{})}});if(!response.ok){const detail=await response.text();throw new Error('Supabase '+response.status+': '+detail)}if(response.status===204)return [];const body=await response.text();return body?JSON.parse(body):[]}
+async function turnosRequest(query='',options={}){const response=await fetch(TURNOS_API+query,{...options,headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal',...(options.headers||{})}});if(!response.ok){const detail=await response.text();throw new Error('Supabase '+response.status+': '+detail)}if(response.status===204)return [];const body=await response.text();return body?JSON.parse(body):[]}
 async function loadBookings(d){if(!d)return {};const rows=await turnosRequest('?select=id,cliente,telefono,servicio,barbero,fecha,hora,estado&fecha=eq.'+encodeURIComponent(d)+'&estado=eq.reservado&order=hora.asc');const b={};rows.forEach(r=>{b[String(r.hora).slice(0,5)]={id:r.id,name:r.cliente,note:r.servicio||'Corte de cabello'}});return b}
 function times(){let a=[];for(let h=8;h<22;h++)for(let m of [0,30])a.push(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));return a}
 function isWorkday(s){return new Date(s+'T12:00:00').getDay()!==0}
